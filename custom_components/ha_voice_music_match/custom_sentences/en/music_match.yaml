@@ -1,0 +1,32 @@
+# Copy to <config>/custom_sentences/en/ to send "play ..." to Music Match
+# locally when the voice assistant uses an AI agent. See the README.
+language: en
+intents:
+  MusicMatchSearchAndPlay:
+    data:
+      - sentences:
+          - "play {search_query}"
+          - "play [the] {media_class} {search_query}"
+          - "play {search_query} {media_class}"
+      - sentences:
+          - "play {search_query} in [<the>] {area}"
+          - "play [the] {media_class} {search_query} in [<the>] {area}"
+      - sentences:
+          - "play {search_query} on [<the>] {name}"
+          - "play [the] {media_class} {search_query} on [<the>] {name}"
+          - "play {search_query} on [<the>] {name} in [<the>] {area}"
+          - "play [the] {media_class} {search_query} on [<the>] {name} in [<the>] {area}"
+        requires_context:
+          domain: media_player
+lists:
+  search_query:
+    wildcard: true
+responses:
+  intents:
+    MusicMatchSearchAndPlay:
+      default: |
+        {% if slots.media %}
+        Playing media
+        {% else %}
+        Media not found
+        {% endif %}
