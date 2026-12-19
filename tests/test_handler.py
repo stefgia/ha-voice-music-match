@@ -20,6 +20,7 @@ from custom_components.ha_voice_music_match.const import (
     CONF_REPLY_NOT_FOUND,
     CONF_REPLY_PLAYING,
     EVENT_DECISION,
+    INTENT_MUSIC_MATCH_PLAY,
 )
 from custom_components.ha_voice_music_match.handler import MusicMatchSearchAndPlayHandler
 from custom_components.ha_voice_music_match.matcher import ARTIST, Band, LibraryItem, Match
@@ -84,6 +85,25 @@ async def test_takes_over_and_hands_back(hass: HomeAssistant) -> None:
     handler = _handler(hass)
     assert isinstance(handler, MediaSearchAndPlayHandler)
     assert not isinstance(handler, MusicMatchSearchAndPlayHandler)
+
+
+async def test_own_play_intent_corrects_the_name(hass: HomeAssistant, builtin: AsyncMock) -> None:
+    """Agents that keep the built-in play intent away from local handling can use this one."""
+    await setup_integration(hass)
+
+    await intent.async_handle(
+        hass, "test", INTENT_MUSIC_MATCH_PLAY, {"search_query": {"value": "Gaza Grass"}}
+    )
+
+    assert _sent(builtin)["search_query"] == "Gangstagrass"
+
+
+async def test_own_play_intent_is_removed_on_unload(hass: HomeAssistant) -> None:
+    entry = await setup_integration(hass)
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+    assert INTENT_MUSIC_MATCH_PLAY not in {h.intent_type for h in intent.async_get(hass)}
 
 
 async def test_corrected_name_is_searched_and_played(hass: HomeAssistant) -> None:

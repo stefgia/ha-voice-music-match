@@ -6,6 +6,10 @@ DOMAIN = "ha_voice_music_match"
 
 EVENT_DECISION = f"{DOMAIN}_decision"
 
+# Home Assistant sends the built-in play intent to an AI agent that can control the home,
+# even when local commands are preferred. This one it handles locally.
+INTENT_MUSIC_MATCH_PLAY = "MusicMatchSearchAndPlay"
+
 MUSIC_ASSISTANT_DOMAIN = "music_assistant"
 
 REFRESH_INTERVAL = timedelta(hours=1)
@@ -27,6 +31,7 @@ CONF_REPLY_NOT_FOUND = "reply_not_found"
 CONF_REPLY_DID_YOU_MEAN = "reply_did_you_mean"
 CONF_ANSWERS_YES = "answers_yes"
 CONF_ANSWERS_NO = "answers_no"
+CONF_INSTALL_SENTENCES = "install_sentences"
 
 DEFAULT_REPLY_PLAYING = (
     "Playing {{ name }}{% if artist %} by {{ artist }}{% endif %}"

@@ -16,6 +16,7 @@ from .const import (
     CONF_ANSWERS_NO,
     CONF_ANSWERS_YES,
     CONF_ASK_THRESHOLD,
+    CONF_INSTALL_SENTENCES,
     CONF_LANGUAGE,
     CONF_MARGIN,
     CONF_REPLY_DID_YOU_MEAN,
@@ -55,6 +56,7 @@ class Settings:
     replies: Mapping[str, str]
     answers_yes: list[str]
     answers_no: list[str]
+    install_sentences: bool
 
     @classmethod
     def from_options(cls, hass: HomeAssistant, options: Mapping[str, Any]) -> Settings:
@@ -68,6 +70,7 @@ class Settings:
             replies={key: options.get(key) or default for key, default in _DEFAULT_REPLIES.items()},
             answers_yes=options.get(CONF_ANSWERS_YES) or DEFAULT_ANSWERS_YES,
             answers_no=options.get(CONF_ANSWERS_NO) or DEFAULT_ANSWERS_NO,
+            install_sentences=options.get(CONF_INSTALL_SENTENCES, True),
         )
 
     def handles(self, language: str) -> bool:

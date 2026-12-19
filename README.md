@@ -22,7 +22,7 @@ Nothing needs configuring to start. The defaults work for English.
 
 ## What happens to a play request
 
-Music Match changes the handler behind Home Assistant's built-in play command. The sentences stay the same. Requests from an AI conversation agent also go through Music Match, because the agent uses the same play command.
+Music Match changes the handler behind Home Assistant's built-in play command. The sentences stay the same. With an AI conversation agent, see [With an AI conversation agent](#with-an-ai-conversation-agent).
 
 Music Match only corrects the name, and Home Assistant's own handler does the rest. Music Match handles a request when both of these are true:
 
@@ -55,6 +55,7 @@ Open **Settings > Devices & services > Music Match > Configure**. Changes apply 
 | Did-you-mean question | `Did you mean {{ name }}{% if artist %} by {{ artist }}{% endif %}?` | The question itself. |
 | Yes answers | yes, yeah, yep, yes please, sure, correct, that's right, play it | Phrases that play the item. |
 | No answers | no, nope, no thanks, cancel, never mind | Phrases that cancel. |
+| Install play sentences | On | Keeps the sentences for [AI agent setups](#with-an-ai-conversation-agent) in your config. |
 
 Replies are [Home Assistant templates](https://www.home-assistant.io/docs/configuration/templating/) with these variables:
 
@@ -66,7 +67,7 @@ Replies are [Home Assistant templates](https://www.home-assistant.io/docs/config
 
 A broken template falls back to the default reply and logs a warning.
 
-If you raise the thresholds, Music Match plays wrong items less often and asks or falls back to Music Assistant's search more often. Lowering them does the opposite. To see the scores your requests get, listen for the `ha_voice_music_match_decision` event under **Developer tools > Events**. Music Match fires it for every request it scores, with the heard name, the chosen item, its score and the runner-up.
+If you raise the thresholds, Music Match plays wrong items less often and asks or falls back to Music Assistant's search more often. Lowering them does the opposite.
 
 ### Tuning for your library
 
@@ -88,9 +89,7 @@ What the margin is worth, measured on that corpus. "Wrong" counts the plays that
 | 100,000 | 0.04 | 51% | 12% | 28 |
 | 100,000 | 0.08 | 45% | 5% | 17 |
 
-So 0.04 is the default because it is close to free on a few-thousand-item library. Of 836 requests, it played 8 fewer right answers than no margin and 11 fewer wrong ones, and all 19 asked instead. Past about ten thousand items, 0.08 is the better setting, and at a hundred thousand it is the difference between one play in twenty being wrong and one in four. It buys that by asking more often, which is the trade to make when the alternative is playing the wrong thing.
-
-Setting it to 0 turns the margin off. Even on a small library that trades a question for a guess: in the numbers above, it played 8 more right answers and 11 more wrong ones. Turn it off only if you would rather risk the wrong item than answer a question. The margin costs no extra work either way, since the runner-up is already scored on the same pass.
+0.04 is the default because it costs little on a library of a few thousand items. Of 836 requests, it played 8 fewer right answers and 11 fewer wrong ones, and asked about all 19 instead. Past about ten thousand items, use 0.08. Setting it to 0 trades those questions for guesses.
 
 If Music Match plays the wrong thing, raise the margin before the play threshold. The margin only costs you the requests that had a real rival, where the threshold costs you every uncertain request. To see the scores your own requests get, listen for the `ha_voice_music_match_decision` event under **Developer tools > Events**. Music Match fires it for every request it scores, with the heard name, the chosen item, its score and the runner-up.
 
@@ -113,10 +112,18 @@ responses:
       default: "Ich spiele {{ slots.media.title }}"
 ```
 
+## With an AI conversation agent
+
+If your voice assistant uses an AI agent that can control Home Assistant, Home Assistant never handles the built-in "play ..." locally. It sends those requests to the agent, so Music Match needs two more things.
+
+**Local requests.** Music Match also answers to its own intent, `MusicMatchSearchAndPlay`, which Home Assistant does handle locally. Music Match installs the sentences for it as `custom_sentences/en/ha_voice_music_match.yaml` in your config, and keeps that file up to date. Turn on "Prefer handling commands locally" in the voice assistant's settings, and requests that match those sentences go to Music Match first. The sentences exist in English only. Turning off **Install play sentences** in the options, or removing Music Match, deletes the file. To change the sentences, put your own in a file with another name. Home Assistant combines the two.
+
+**Agent requests.** Requests that reach the agent, because the sentences don't catch them or local handling is off, are corrected too. Music Match gives any agent that uses the Assist API a tool, `ha_voice_music_match__play_music`, and tells it to use that tool for music by name. If the match is unsure, the tool returns the "did you mean" question for the agent to ask.
+
 ## Things to know
 
 - At startup Home Assistant logs `Intent HassMediaSearchAndPlay is being overwritten`. That is Music Match replacing the handler. Removing the integration puts Home Assistant's handler back.
-- An AI conversation agent gets Music Match's reply but writes its own final sentence, so it may word the reply differently.
+- An AI conversation agent writes its own final sentence from Music Match's reply, so it may word it differently.
 - Another integration that also replaces the play command's handler conflicts with Music Match. Whichever loads last wins.
 
 ## Development

@@ -22,7 +22,8 @@
           "reply_not_found": "Reply when unsure",
           "reply_did_you_mean": "Did-you-mean question",
           "answers_yes": "Yes answers",
-          "answers_no": "No answers"
+          "answers_no": "No answers",
+          "install_sentences": "Install play sentences"
         },
         "data_description": {
           "language": "Requests in this language are matched. Music Match passes requests in other languages to Home Assistant's own handler.",
@@ -33,7 +34,8 @@
           "reply_not_found": "Spoken first when Music Match is unsure. The question follows once the voice assistant has finished speaking.",
           "reply_did_you_mean": "Asked when Music Match is unsure. On a voice assistant, a yes answer plays the item.",
           "answers_yes": "Phrases that count as yes to the question.",
-          "answers_no": "Phrases that count as no to the question."
+          "answers_no": "Phrases that count as no to the question.",
+          "install_sentences": "Keeps custom_sentences/en/ha_voice_music_match.yaml in your config, so \"play ...\" reaches Music Match locally when the voice assistant uses an AI agent. Turning it off deletes that file."
         }
       }
     },
