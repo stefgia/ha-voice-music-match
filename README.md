@@ -55,6 +55,7 @@ Open **Settings > Devices & services > Music Match > Configure**. Changes apply 
 | Did-you-mean question | `Did you mean {{ name }}{% if artist %} by {{ artist }}{% endif %}?` | The question itself. |
 | Yes answers | yes, yeah, yep, yes please, sure, correct, that's right, play it | Phrases that play the item. |
 | No answers | no, nope, no thanks, cancel, never mind | Phrases that cancel. |
+| Install play sentences | On | Keeps the sentences for [AI agent setups](#with-an-ai-conversation-agent) in your config. |
 
 Replies are [Home Assistant templates](https://www.home-assistant.io/docs/configuration/templating/) with these variables:
 
@@ -115,14 +116,7 @@ responses:
 
 If your voice assistant uses an AI agent that can control Home Assistant, Home Assistant never handles the built-in "play ..." locally. It sends those requests to the agent, so Music Match needs two more things.
 
-**Local requests.** Music Match also answers to its own intent, `MusicMatchSearchAndPlay`, which Home Assistant does handle locally. Turn on "Prefer handling commands locally" in the voice assistant's settings, then copy the sentences that come with Music Match into your config and reload them:
-
-```sh
-mkdir -p /config/custom_sentences/en
-cp /config/custom_components/ha_voice_music_match/custom_sentences/en/music_match.yaml /config/custom_sentences/en/
-```
-
-Then run the `conversation.reload` action. Requests that match those sentences go to Music Match first. Copy the file again after an update if it changed.
+**Local requests.** Music Match also answers to its own intent, `MusicMatchSearchAndPlay`, which Home Assistant does handle locally. Music Match installs the sentences for it as `custom_sentences/en/ha_voice_music_match.yaml` in your config, and keeps that file up to date. Turn on "Prefer handling commands locally" in the voice assistant's settings, and requests that match those sentences go to Music Match first. The sentences exist in English only. Turning off **Install play sentences** in the options, or removing Music Match, deletes the file. To change the sentences, put your own in a file with another name. Home Assistant combines the two.
 
 **Agent requests.** Requests that reach the agent, because the sentences don't catch them or local handling is off, are corrected too. Music Match gives any agent that uses the Assist API a tool, `ha_voice_music_match__play_music`, and tells it to use that tool for music by name. If the match is unsure, the tool returns the "did you mean" question for the agent to ask.
 

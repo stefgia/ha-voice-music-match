@@ -9,6 +9,7 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     LanguageSelector,
     NumberSelector,
     NumberSelectorConfig,
@@ -23,6 +24,7 @@ from .const import (
     CONF_ANSWERS_NO,
     CONF_ANSWERS_YES,
     CONF_ASK_THRESHOLD,
+    CONF_INSTALL_SENTENCES,
     CONF_LANGUAGE,
     CONF_MARGIN,
     CONF_REPLY_DID_YOU_MEAN,
@@ -90,6 +92,9 @@ class MusicMatchOptionsFlow(OptionsFlow):
                 ): TemplateSelector(),
                 vol.Required(CONF_ANSWERS_YES, default=current.answers_yes): _ANSWERS,
                 vol.Required(CONF_ANSWERS_NO, default=current.answers_no): _ANSWERS,
+                vol.Required(
+                    CONF_INSTALL_SENTENCES, default=current.install_sentences
+                ): BooleanSelector(),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

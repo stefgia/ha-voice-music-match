@@ -31,6 +31,7 @@ CONF_REPLY_NOT_FOUND = "reply_not_found"
 CONF_REPLY_DID_YOU_MEAN = "reply_did_you_mean"
 CONF_ANSWERS_YES = "answers_yes"
 CONF_ANSWERS_NO = "answers_no"
+CONF_INSTALL_SENTENCES = "install_sentences"
 
 DEFAULT_REPLY_PLAYING = (
     "Playing {{ name }}{% if artist %} by {{ artist }}{% endif %}"

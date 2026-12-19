@@ -1,5 +1,5 @@
-# Copy to <config>/custom_sentences/en/ to send "play ..." to Music Match
-# locally when the voice assistant uses an AI agent. See the README.
+# Installed by Music Match into <config>/custom_sentences/en/ and replaced on
+# every update. Put your own sentences in a file with another name.
 language: en
 intents:
   MusicMatchSearchAndPlay:

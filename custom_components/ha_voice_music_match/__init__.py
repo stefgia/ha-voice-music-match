@@ -11,6 +11,8 @@ from homeassistant.helpers.start import async_at_started
 from .const import INTENT_MUSIC_MATCH_PLAY
 from .handler import MusicMatchPlayHandler, MusicMatchSearchAndPlayHandler
 from .library import MusicLibrary
+from .sentences import async_sync
+from .settings import Settings
 
 type MusicMatchConfigEntry = ConfigEntry[MusicLibrary]
 
@@ -40,11 +42,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: MusicMatchConfigEntry) -
             intent.async_remove(hass, INTENT_MUSIC_MATCH_PLAY)
 
         entry.async_on_unload(_async_hand_back)
+        entry.async_create_background_task(
+            hass, async_sync(hass, Settings.from_options(hass, entry.options)), "install sentences"
+        )
 
     entry.async_on_unload(async_at_started(hass, _async_take_over))
+    entry.async_on_unload(entry.add_update_listener(_async_options_changed))
     return True
+
+
+async def _async_options_changed(hass: HomeAssistant, entry: MusicMatchConfigEntry) -> None:
+    await async_sync(hass, Settings.from_options(hass, entry.options))
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: MusicMatchConfigEntry) -> bool:
     """Undo setup (the unload callbacks do the work)."""
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: MusicMatchConfigEntry) -> None:
+    """Take the installed sentences away with the integration."""
+    await async_sync(hass, None)

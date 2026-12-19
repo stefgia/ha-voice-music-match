@@ -12,6 +12,7 @@ from custom_components.ha_voice_music_match.const import (
     CONF_ANSWERS_NO,
     CONF_ANSWERS_YES,
     CONF_ASK_THRESHOLD,
+    CONF_INSTALL_SENTENCES,
     CONF_LANGUAGE,
     CONF_MARGIN,
     CONF_REPLY_DID_YOU_MEAN,
@@ -57,6 +58,7 @@ def _options(**changes: object) -> dict[str, object]:
         CONF_REPLY_DID_YOU_MEAN: DEFAULT_REPLY_DID_YOU_MEAN,
         CONF_ANSWERS_YES: ["yes", "go on"],
         CONF_ANSWERS_NO: DEFAULT_ANSWERS_NO,
+        CONF_INSTALL_SENTENCES: False,
     } | changes
 
 
@@ -71,6 +73,7 @@ async def test_options_flow_saves(hass: HomeAssistant) -> None:
     assert defaults[CONF_ASK_THRESHOLD] == 0.62
     assert defaults[CONF_MARGIN] == 0.04
     assert defaults[CONF_LANGUAGE] == hass.config.language
+    assert defaults[CONF_INSTALL_SENTENCES] is True
 
     result = await hass.config_entries.options.async_configure(result["flow_id"], _options())
     assert result["type"] is FlowResultType.CREATE_ENTRY
