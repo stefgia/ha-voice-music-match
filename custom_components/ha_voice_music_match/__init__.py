@@ -56,7 +56,8 @@ async def _async_options_changed(hass: HomeAssistant, entry: MusicMatchConfigEnt
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: MusicMatchConfigEntry) -> bool:
-    """Undo setup (the unload callbacks do the work)."""
+    """Undo setup. The sentences go too, or they would route to an intent nothing handles."""
+    await async_sync(hass, None)
     return True
 
 

@@ -143,6 +143,19 @@ async def test_removing_the_integration_removes_the_sentences(
 
 
 @pytest.mark.usefixtures("fake_library", "player")
+async def test_unloading_the_integration_removes_the_sentences(
+    hass: HomeAssistant, config_dir: Path
+) -> None:
+    """Left behind, they would route play requests to an intent nothing handles."""
+    entry = await setup_integration(hass)
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert not _installed(config_dir).exists()
+
+
+@pytest.mark.usefixtures("fake_library", "player")
 async def test_other_sentence_files_are_left_alone(hass: HomeAssistant, config_dir: Path) -> None:
     own = config_dir / "custom_sentences" / "en" / "household.yaml"
     own.parent.mkdir(parents=True)

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.components.homeassistant.exposed_entities import async_should_expose
 from homeassistant.components.llm import LLMTools
+from homeassistant.components.media_player import DOMAIN as MEDIA_PLAYER_DOMAIN
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import intent
 from homeassistant.helpers.llm import LLM_API_ASSIST, IntentTool, LLMContext
@@ -38,7 +40,7 @@ def async_get_tools(
     hass: HomeAssistant, llm_context: LLMContext, api_id: str
 ) -> LLMTools | None:
     """Offer the play tool while Music Match is loaded."""
-    if api_id != LLM_API_ASSIST:
+    if api_id != LLM_API_ASSIST or not _any_player_exposed(hass, llm_context.assistant):
         return None
     handler = next(
         (h for h in intent.async_get(hass) if h.intent_type == INTENT_MUSIC_MATCH_PLAY),
@@ -51,6 +53,14 @@ def async_get_tools(
     tool.parameters = _music_and_room_only(tool.parameters)
     tool.integration = DOMAIN
     return LLMTools(tools=[tool], prompt=PROMPT)
+
+
+def _any_player_exposed(hass: HomeAssistant, assistant: str | None) -> bool:
+    """Without an assistant, target matching would treat every player as exposed."""
+    return bool(assistant) and any(
+        async_should_expose(hass, assistant, state.entity_id)
+        for state in hass.states.async_all(MEDIA_PLAYER_DOMAIN)
+    )
 
 
 def _music_and_room_only(schema: Any) -> Any:
