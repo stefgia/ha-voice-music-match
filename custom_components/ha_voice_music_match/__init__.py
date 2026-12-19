@@ -8,7 +8,8 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import intent
 from homeassistant.helpers.start import async_at_started
 
-from .handler import MusicMatchSearchAndPlayHandler
+from .const import INTENT_MUSIC_MATCH_PLAY
+from .handler import MusicMatchPlayHandler, MusicMatchSearchAndPlayHandler
 from .library import MusicLibrary
 
 type MusicMatchConfigEntry = ConfigEntry[MusicLibrary]
@@ -28,6 +29,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: MusicMatchConfigEntry) -
             None,
         )
         intent.async_register(hass, MusicMatchSearchAndPlayHandler(entry))
+        intent.async_register(hass, MusicMatchPlayHandler(entry))
 
         @callback
         def _async_hand_back() -> None:
@@ -35,6 +37,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: MusicMatchConfigEntry) -
                 intent.async_register(hass, original)
             else:
                 intent.async_remove(hass, INTENT_MEDIA_SEARCH_AND_PLAY)
+            intent.async_remove(hass, INTENT_MUSIC_MATCH_PLAY)
 
         entry.async_on_unload(_async_hand_back)
 

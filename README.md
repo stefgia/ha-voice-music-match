@@ -113,10 +113,43 @@ responses:
       default: "Ich spiele {{ slots.media.title }}"
 ```
 
+## With an AI conversation agent
+
+If your voice assistant uses an AI agent that can control Home Assistant, Home Assistant never handles "play ..." locally, even with "Prefer handling commands locally" on. It sends those requests to the agent, so Music Match never sees them. Music Match also answers to its own intent, `MusicMatchSearchAndPlay`, which Home Assistant does handle locally. Point the play sentences at it with a `custom_sentences` file:
+
+```yaml
+# config/custom_sentences/en/music.yaml
+language: en
+intents:
+  MusicMatchSearchAndPlay:
+    data:
+      - sentences:
+          - "play {search_query}"
+          - "play [the] {media_class} {search_query}"
+          - "play {search_query} {media_class}"
+      - sentences:
+          - "play {search_query} in [<the>] {area}"
+          - "play [the] {media_class} {search_query} in [<the>] {area}"
+      - sentences:
+          - "play {search_query} on [<the>] {name}"
+          - "play [the] {media_class} {search_query} on [<the>] {name}"
+          - "play {search_query} on [<the>] {name} in [<the>] {area}"
+          - "play [the] {media_class} {search_query} on [<the>] {name} in [<the>] {area}"
+        requires_context:
+          domain: media_player
+lists:
+  search_query:
+    wildcard: true
+```
+
+Then run the `conversation.reload` action, or restart Home Assistant. Every "play ..." request now goes to Music Match first, whichever agent the pipeline uses.
+
+Requests the sentences don't catch still reach the agent. Music Match gives an agent that uses the Assist API its own tool, `ha_voice_music_match__play_music`, and tells it to use that tool for music by name, so those requests are corrected too. If the match is unsure, the tool returns the "did you mean" question for the agent to ask.
+
 ## Things to know
 
 - At startup Home Assistant logs `Intent HassMediaSearchAndPlay is being overwritten`. That is Music Match replacing the handler. Removing the integration puts Home Assistant's handler back.
-- An AI conversation agent gets Music Match's reply but writes its own final sentence, so it may word the reply differently.
+- An AI conversation agent that calls the play command itself gets Music Match's reply but writes its own final sentence, so it may word the reply differently. See [With an AI conversation agent](#with-an-ai-conversation-agent) to keep play requests away from the agent.
 - Another integration that also replaces the play command's handler conflicts with Music Match. Whichever loads last wins.
 
 ## Development

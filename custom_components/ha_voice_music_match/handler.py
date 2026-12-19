@@ -21,6 +21,7 @@ from .const import (
     CONF_REPLY_NOT_FOUND,
     CONF_REPLY_PLAYING,
     EVENT_DECISION,
+    INTENT_MUSIC_MATCH_PLAY,
     SATELLITE_IDLE_SETTLE,
     SATELLITE_IDLE_TIMEOUT,
 )
@@ -95,6 +96,12 @@ class MusicMatchSearchAndPlayHandler(MediaSearchAndPlayHandler):
         response = await play(corrected)
         response.async_set_speech(settings.reply(CONF_REPLY_PLAYING, heard, match.item, area))
         return response
+
+
+class MusicMatchPlayHandler(MusicMatchSearchAndPlayHandler):
+    """The same handler under Music Match's own intent name."""
+
+    intent_type = INTENT_MUSIC_MATCH_PLAY
 
 
 def _with_item(intent_obj: intent.Intent, item: LibraryItem) -> intent.Intent:
