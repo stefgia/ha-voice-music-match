@@ -115,7 +115,7 @@ responses:
 
 ## With an AI conversation agent
 
-If your voice assistant uses an AI agent that can control Home Assistant, Home Assistant never handles "play ..." locally, even with "Prefer handling commands locally" on. It sends those requests to the agent, so Music Match never sees them. Music Match also answers to its own intent, `MusicMatchSearchAndPlay`, which Home Assistant does handle locally. Point the play sentences at it with a `custom_sentences` file:
+If your voice assistant uses an AI agent that can control Home Assistant, Home Assistant never handles "play ..." locally, even with "Prefer handling commands locally" on. It sends those requests to the agent, so Music Match never sees them. Music Match also answers to its own intent, `MusicMatchSearchAndPlay`, which Home Assistant does handle locally. Turn on "Prefer handling commands locally" in the voice assistant's settings, then point the play sentences at the new intent with a `custom_sentences` file:
 
 ```yaml
 # config/custom_sentences/en/music.yaml
@@ -140,11 +140,22 @@ intents:
 lists:
   search_query:
     wildcard: true
+responses:
+  intents:
+    MusicMatchSearchAndPlay:
+      default: |
+        {% if slots.media %}
+        Playing media
+        {% else %}
+        Media not found
+        {% endif %}
 ```
 
-Then run the `conversation.reload` action, or restart Home Assistant. Every "play ..." request now goes to Music Match first, whichever agent the pipeline uses.
+Home Assistant picks the spoken reply by intent name, so the new intent needs its own. Music Match replaces it with its own reply when it corrects a name. The default covers requests it passes on unchanged.
 
-Requests the sentences don't catch still reach the agent. Music Match gives an agent that uses the Assist API its own tool, `ha_voice_music_match__play_music`, and tells it to use that tool for music by name, so those requests are corrected too. If the match is unsure, the tool returns the "did you mean" question for the agent to ask.
+Then run the `conversation.reload` action, or restart Home Assistant. Requests that match these sentences now go to Music Match first. With "Prefer handling commands locally" off, Home Assistant skips local sentences and every request goes to the agent.
+
+Requests that go to the agent, because the sentences don't catch them or local handling is off, are corrected too. Music Match gives an agent that uses the Assist API its own tool, `ha_voice_music_match__play_music`, and tells it to use that tool for music by name. If the match is unsure, the tool returns the "did you mean" question for the agent to ask.
 
 ## Things to know
 
