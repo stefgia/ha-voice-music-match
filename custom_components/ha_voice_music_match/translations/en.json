@@ -35,7 +35,7 @@
           "reply_did_you_mean": "Asked when Music Match is unsure. On a voice assistant, a yes answer plays the item.",
           "answers_yes": "Phrases that count as yes to the question.",
           "answers_no": "Phrases that count as no to the question.",
-          "install_sentences": "Keeps custom_sentences/<language>/ha_voice_music_match.yaml in your config, so \"play ...\" reaches Music Match locally when the voice assistant uses an AI agent. Turning it off deletes that file."
+          "install_sentences": "Keeps custom_sentences/en/ha_voice_music_match.yaml in your config, so \"play ...\" reaches Music Match locally when the voice assistant uses an AI agent. Turning it off deletes that file."
         }
       }
     },
