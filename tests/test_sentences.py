@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
+import threading
+from unittest.mock import patch
 
 import pytest
 import yaml
@@ -10,11 +13,13 @@ from hassil import Intents, recognize_best
 from homeassistant.core import HomeAssistant, ServiceCall
 from pytest_homeassistant_custom_component.common import async_mock_service
 
+from custom_components.ha_voice_music_match import sentences
 from custom_components.ha_voice_music_match.const import (
     CONF_INSTALL_SENTENCES,
     CONF_LANGUAGE,
     INTENT_MUSIC_MATCH_PLAY,
 )
+from custom_components.ha_voice_music_match.settings import Settings
 
 from .conftest import setup_integration
 
@@ -166,3 +171,55 @@ async def test_other_sentence_files_are_left_alone(hass: HomeAssistant, config_d
     await hass.async_block_till_done()
 
     assert own.exists()
+
+
+@pytest.mark.usefixtures("fake_library", "player")
+async def test_unloading_waits_for_an_install_in_progress(
+    hass: HomeAssistant, config_dir: Path
+) -> None:
+    """An install still writing when unload starts must not leave the file behind."""
+    entry = await setup_integration(hass, {CONF_INSTALL_SENTENCES: False})
+    writing = threading.Event()
+    write = sentences._sync
+
+    def slow_write(root: Path, language: str | None) -> bool:
+        if language:
+            writing.wait(5)
+        return write(root, language)
+
+    with patch.object(sentences, "_sync", slow_write):
+        hass.config_entries.async_update_entry(entry, options={CONF_INSTALL_SENTENCES: True})
+        await asyncio.sleep(0)
+        unload = hass.async_create_task(hass.config_entries.async_unload(entry.entry_id))
+        await asyncio.sleep(0)
+        writing.set()
+        await unload
+        await hass.async_block_till_done()
+
+    assert not _installed(config_dir).exists()
+
+
+async def test_a_cancelled_install_finishes_writing_before_a_remove(
+    hass: HomeAssistant, config_dir: Path
+) -> None:
+    """Unload cancels the startup install, but its thread keeps writing."""
+    writing = threading.Event()
+    write = sentences._sync
+
+    def slow_write(root: Path, language: str | None) -> bool:
+        if language:
+            writing.wait(5)
+        return write(root, language)
+
+    with patch.object(sentences, "_sync", slow_write):
+        install = hass.async_create_task(sentences.async_sync(hass, Settings.from_options(hass, {})))
+        await asyncio.sleep(0)
+        install.cancel()
+        remove = hass.async_create_task(sentences.async_sync(hass, None))
+        await asyncio.sleep(0)
+        writing.set()
+        await remove
+        with pytest.raises(asyncio.CancelledError):
+            await install
+
+    assert not _installed(config_dir).exists()

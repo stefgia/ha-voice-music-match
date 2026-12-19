@@ -2,24 +2,36 @@
 
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 
 from homeassistant.core import HomeAssistant
+from homeassistant.util.hass_dict import HassKey
 
 from .const import DOMAIN
 from .settings import Settings, primary_language
 
 _SHIPPED = Path(__file__).parent / "custom_sentences"
 _FILE_NAME = f"{DOMAIN}.yaml"
+_LOCK: HassKey[asyncio.Lock] = HassKey(f"{DOMAIN}_sentences_lock")
 
 
 async def async_sync(hass: HomeAssistant, settings: Settings | None) -> None:
-    """Install the sentences for the language, or remove them; reload if anything changed."""
+    """Install the sentences for the language, or remove them; reload if anything changed.
+
+    Syncs run one at a time, in order, so a remove never runs before an earlier install.
+    """
     language = primary_language(settings.language) if settings and settings.install_sentences else None
     root = Path(hass.config.path("custom_sentences"))
-    if await hass.async_add_executor_job(_sync, root, language) and hass.services.has_service(
-        "conversation", "reload"
-    ):
+    async with hass.data.setdefault(_LOCK, asyncio.Lock()):
+        write = hass.async_add_executor_job(_sync, root, language)
+        try:
+            changed = await asyncio.shield(write)
+        except asyncio.CancelledError:
+            # The thread keeps writing; hold the lock until it is done.
+            await write
+            raise
+    if changed and hass.services.has_service("conversation", "reload"):
         await hass.services.async_call("conversation", "reload", blocking=True)
 
 
